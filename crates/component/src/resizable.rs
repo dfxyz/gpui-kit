@@ -116,7 +116,7 @@ pub(crate) fn render_resize_handle_with(
         // nothing to give: shrinking it collapses the divider.
         .flex_none()
         .flex()
-        .when(line, |this| this.bg(cx.theme().border))
+        .when(line, |this| this.bg(crate::custom_style::border()))
         // Along the hairline the pill is far shorter than the line, so centring
         // it there is safe. Across the hairline it is thicker than the line and
         // has to overhang, and neither flex alignment can be trusted to centre
@@ -131,7 +131,7 @@ pub(crate) fn render_resize_handle_with(
                 // `flex_none` keeps the one-pixel line from squashing it.
                 .flex_none()
                 .rounded(cx.theme().radius_full())
-                .bg(cx.theme().muted_foreground)
+                .bg(crate::custom_style::muted_text())
                 .opacity(opacity)
                 // Half the overhang, pulled back so the pill straddles the
                 // hairline evenly.

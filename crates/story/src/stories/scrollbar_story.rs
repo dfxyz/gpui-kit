@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui_kit::component::{
-    ActiveTheme as _,
     button::Button,
+    custom_style,
     scroll::{Scrollbar, ScrollbarPlacement},
     v_flex,
 };
@@ -165,13 +165,13 @@ impl Render for ScrollbarStory {
                 div()
                     .relative()
                     .border_1()
-                    .border_color(cx.theme().border)
+                    .border_color(custom_style::border())
                     .flex_1()
                     .child(
                         uniform_list("list", self.items.len(), {
                             let items = self.items.clone();
                             let width = self.test_width;
-                            move |visible_range, _, cx| {
+                            move |visible_range, _, _cx| {
                                 let mut elements = Vec::with_capacity(visible_range.len());
                                 for ix in visible_range {
                                     let item = &items[ix];
@@ -186,7 +186,7 @@ impl Render for ScrollbarStory {
                                             .child(
                                                 div()
                                                     .p_2()
-                                                    .bg(cx.theme().secondary)
+                                                    .bg(custom_style::muted_bg())
                                                     .child(item.to_string()),
                                             ),
                                     );
