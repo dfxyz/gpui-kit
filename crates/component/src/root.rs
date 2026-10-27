@@ -378,27 +378,28 @@ impl WindowState {
     /// container still holds focus after that frame, focus moves to its first
     /// tab stop. A control the application focused itself, while opening or
     /// while building the dialog, keeps focus.
-    fn schedule_initial_focus(container: FocusHandle, window: &mut Window, cx: &mut App) {
-        window.defer(cx, move |window, cx| {
-            if !container.is_focused(window) {
-                return;
-            }
-            // The container comes before its children in the tab order, so the
-            // next stop is normally its first control. Walk on in case a
-            // `tab_index` puts something outside first, and stay on the
-            // container when nothing inside is reachable.
-            let mut visited = Vec::new();
-            window.focus_next(cx);
-            while !container.contains_focused(window, cx) {
-                let focused = window.focused(cx);
-                if visited.contains(&focused) {
-                    container.focus(window, cx);
-                    break;
-                }
-                visited.push(focused);
-                window.focus_next(cx);
-            }
-        });
+    fn schedule_initial_focus(_container: FocusHandle, _window: &mut Window, _cx: &mut App) {
+        // FORK：v0.12.0起增加了打开对话框后自动聚焦某个组件的功能，但实际UX很差，故注释掉相关代码、回退到之前的行为
+        // window.defer(cx, move |window, cx| {
+        //     if !container.is_focused(window) {
+        //         return;
+        //     }
+        //     // The container comes before its children in the tab order, so the
+        //     // next stop is normally its first control. Walk on in case a
+        //     // `tab_index` puts something outside first, and stay on the
+        //     // container when nothing inside is reachable.
+        //     let mut visited = Vec::new();
+        //     window.focus_next(cx);
+        //     while !container.contains_focused(window, cx) {
+        //         let focused = window.focused(cx);
+        //         if visited.contains(&focused) {
+        //             container.focus(window, cx);
+        //             break;
+        //         }
+        //         visited.push(focused);
+        //         window.focus_next(cx);
+        //     }
+        // });
     }
 
     /// Unmounts a dialog once its exit transition has finished.
@@ -778,8 +779,8 @@ impl gpui_base::RootPlugin for WindowState {
         surface.style().refine(
             &gpui::StyleRefinement::default()
                 .font_family(cx.theme().font_family.clone())
-                .bg(cx.theme().tokens.background)
-                .text_color(cx.theme().foreground)
+                .bg(crate::custom_style::base())
+                .text_color(crate::custom_style::text())
                 .rounded_tl(radii.top_left)
                 .rounded_tr(radii.top_right)
                 .rounded_bl(radii.bottom_left)

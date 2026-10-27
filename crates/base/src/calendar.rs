@@ -317,7 +317,7 @@ impl CalendarState {
                 days_in_month(
                     self.current_year,
                     self.current_month as u32 + n as u32,
-                    Weekday::Sunday,
+                    Weekday::Monday,
                 )
             })
             .collect()
@@ -502,6 +502,8 @@ pub struct CalendarItemState {
     kind: CalendarItemKind,
     active: bool,
     in_range: bool,
+    range_start: bool,
+    range_end: bool,
     muted: bool,
     disabled: bool,
     today: bool,
@@ -514,6 +516,8 @@ impl CalendarItemState {
             kind,
             active: false,
             in_range: false,
+            range_start: false,
+            range_end: false,
             muted: false,
             disabled: false,
             today: false,
@@ -528,6 +532,18 @@ impl CalendarItemState {
     /// Set whether the item is between the two ends of a range selection.
     pub fn in_range(mut self, in_range: bool) -> Self {
         self.in_range = in_range;
+        self
+    }
+
+    /// Set whether the item is the first day of the selected range.
+    pub fn range_start(mut self, range_start: bool) -> Self {
+        self.range_start = range_start;
+        self
+    }
+
+    /// Set whether the item is the last day of the selected range.
+    pub fn range_end(mut self, range_end: bool) -> Self {
+        self.range_end = range_end;
         self
     }
 
@@ -558,6 +574,14 @@ impl CalendarItemState {
 
     pub fn is_in_range(&self) -> bool {
         self.in_range
+    }
+
+    pub fn is_range_start(&self) -> bool {
+        self.range_start
+    }
+
+    pub fn is_range_end(&self) -> bool {
+        self.range_end
     }
 
     pub fn is_muted(&self) -> bool {
@@ -659,7 +683,7 @@ impl Calendar {
             id: id.into(),
             state: state.clone(),
             number_of_months: 1,
-            first_day_of_week: Weekday::Sunday,
+            first_day_of_week: Weekday::Monday,
             style: StyleRefinement::default(),
             item: Rc::new(|item, _, _, _| item.into_any_element()),
             label: Rc::new(|kind, value| match kind {
@@ -754,8 +778,8 @@ impl RenderOnce for Calendar {
                 (s.current_month() as i32, s.current_year())
             };
             for (kind, value, active) in [
-                (CalendarItemKind::MonthToggle, month, view.is_month()),
                 (CalendarItemKind::YearToggle, year, view.is_year()),
+                (CalendarItemKind::MonthToggle, month, view.is_month()),
             ] {
                 let st = CalendarItemState::new(kind).active(active);
                 let entity = self.state.clone();
@@ -790,8 +814,8 @@ impl RenderOnce for Calendar {
                     div().text_sm().font_medium().child(
                         v_flex()
                             .items_center()
-                            .child((self.label)(CalendarItemKind::MonthToggle, m as i32))
-                            .child(y.to_string()),
+                            .child(y.to_string())
+                            .child((self.label)(CalendarItemKind::MonthToggle, m as i32)),
                     ),
                 );
             }
@@ -853,9 +877,13 @@ impl RenderOnce for Calendar {
                             let (_, m) = s.offset_year_month(offset);
                             let disabled =
                                 s.disabled_matcher_ref().is_some_and(|x| x.matched(&date));
+                            let selection = s.date();
+                            let in_range = selection.is_in_range(&date);
                             CalendarItemState::new(CalendarItemKind::Day)
-                                .active(s.date().is_active(&date))
-                                .in_range(s.date().is_in_range(&date))
+                                .active(selection.is_active(&date))
+                                .in_range(in_range)
+                                .range_start(in_range && selection.start() == Some(date))
+                                .range_end(in_range && selection.end() == Some(date))
                                 .muted(date.month() as u32 != m || disabled)
                                 .disabled(disabled)
                                 .today(date == today)

@@ -1441,8 +1441,8 @@ impl PopupMenu {
                 .p_0()
                 .my_0p5()
                 .mx_neg_1()
-                .border_b(px(2.))
-                .border_color(cx.theme().border)
+                .border_b(px(1.))
+                .border_color(crate::custom_style::border())
                 .disabled(true),
             PopupMenuItem::Label(label) => this.disabled(true).cursor_default().child(
                 h_flex()
@@ -1494,7 +1494,7 @@ impl PopupMenu {
                 let show_link_icon = *is_link && self.external_link_icon;
                 let action = action.as_ref().map(|action| action.boxed_clone());
                 let key = self.render_key_binding(action, window, cx);
-                let danger_text = danger_text_color(*danger, *disabled, cx.theme());
+                let danger_text = danger_text_color(*danger, *disabled);
                 let icon = icon.clone().map(|icon| match danger_text {
                     Some(color) => icon.text_color(color),
                     None => icon,
@@ -1557,7 +1557,7 @@ impl PopupMenu {
                                         Icon::new(IconName::ExternalLink)
                                             .xsmall()
                                             .flex_shrink_0()
-                                            .text_color(cx.theme().muted_foreground),
+                                            .text_color(crate::custom_style::muted_text()),
                                     ),
                             )
                         })
@@ -1607,7 +1607,7 @@ impl PopupMenu {
                                         IconName::ChevronRight
                                     })
                                     .xsmall()
-                                    .text_color(cx.theme().muted_foreground),
+                                    .text_color(crate::custom_style::muted_text()),
                                 ),
                         ),
                 )
@@ -1653,12 +1653,12 @@ struct RenderOptions {
     radius: Pixels,
 }
 
-fn danger_text_color(danger: bool, disabled: bool, theme: &crate::Theme) -> Option<gpui::Hsla> {
+fn danger_text_color(danger: bool, disabled: bool) -> Option<gpui::Hsla> {
     danger.then(|| {
         if disabled {
-            theme.muted_foreground
+            crate::custom_style::muted_text()
         } else {
-            theme.danger
+            crate::custom_style::red_text()
         }
     })
 }
@@ -1734,7 +1734,7 @@ impl Render for PopupMenu {
             .on_action(cx.listener(Self::dismiss))
             .on_mouse_down_out(cx.listener(Self::on_mouse_down_out))
             .popover_style(cx)
-            .text_color(cx.theme().popover_foreground)
+            .text_color(crate::custom_style::text())
             .relative()
             .occlude()
             .child(
@@ -1893,13 +1893,14 @@ mod tests {
     #[gpui::test]
     fn danger_items_use_theme_danger_color_only_when_actionable(cx: &mut gpui::TestAppContext) {
         cx.update(crate::init);
-        let (danger, muted) = cx.update(|cx| (cx.theme().danger, cx.theme().muted_foreground));
+        let (danger, muted) = (
+            crate::custom_style::red_text(),
+            crate::custom_style::muted_text(),
+        );
 
-        cx.update(|cx| {
-            assert_eq!(danger_text_color(false, false, cx.theme()), None);
-            assert_eq!(danger_text_color(true, false, cx.theme()), Some(danger));
-            assert_eq!(danger_text_color(true, true, cx.theme()), Some(muted));
-        });
+        assert_eq!(danger_text_color(false, false), None);
+        assert_eq!(danger_text_color(true, false), Some(danger));
+        assert_eq!(danger_text_color(true, true), Some(muted));
 
         assert!(matches!(
             PopupMenuItem::new("Delete").danger(),

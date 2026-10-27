@@ -237,7 +237,7 @@ impl EditorDiffStory {
         &self,
         label: &'static str,
         state: &Entity<EditorState>,
-        cx: &App,
+        _cx: &App,
     ) -> impl IntoElement {
         v_flex()
             .flex_1()
@@ -248,9 +248,9 @@ impl EditorDiffStory {
                     .px_3()
                     .py_2()
                     .text_sm()
-                    .text_color(cx.theme().muted_foreground)
+                    .text_color(crate::custom_style::muted_text())
                     .border_b_1()
-                    .border_color(cx.theme().border)
+                    .border_color(crate::custom_style::border())
                     .child(label),
             )
             .child(
@@ -277,9 +277,9 @@ impl Render for EditorDiffStory {
                     .min_h_0()
                     .w_full()
                     .border_1()
-                    .border_color(cx.theme().border)
+                    .border_color(crate::custom_style::border())
                     .child(self.render_pane("Original · editor_preview.rs", &self.original, cx))
-                    .child(div().w_px().h_full().bg(cx.theme().border))
+                    .child(div().w_px().h_full().bg(crate::custom_style::border()))
                     .child(self.render_pane("Modified · editor_preview.rs", &self.modified, cx)),
             )
     }

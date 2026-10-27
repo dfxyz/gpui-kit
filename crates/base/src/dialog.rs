@@ -89,7 +89,11 @@ fn request_open_change(
 pub fn init(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("escape", Cancel, Some(CONTEXT)),
-        KeyBinding::new("enter", Confirm { secondary: false }, Some(CONTEXT)),
+        KeyBinding::new(
+            "enter",
+            Confirm { secondary: false },
+            Some("Dialog && __dialog_focused"),
+        ),
     ]);
 }
 
@@ -559,6 +563,11 @@ impl RenderOnce for Dialog {
         let confirm_change = self.on_open_change.clone();
         let backdrop_change = self.on_open_change.clone();
         let viewport = window.viewport_size();
+        let context = if self.focus.is_focused(window) {
+            "Dialog __dialog_focused"
+        } else {
+            CONTEXT
+        };
 
         deferred(
             anchored().position(point(px(0.), px(0.))).child(
@@ -591,7 +600,7 @@ impl RenderOnce for Dialog {
                     })
                     .track_focus(&self.focus)
                     .focus_trap(format!("dialog-{}", self.layer), &self.focus)
-                    .when(self.keyboard, |this| this.key_context(CONTEXT))
+                    .when(self.keyboard, |this| this.key_context(context))
                     .map(|this| {
                         let request_cancel = request_close.clone();
                         let request_confirm = request_close.clone();

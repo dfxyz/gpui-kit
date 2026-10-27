@@ -4,8 +4,6 @@ use gpui::{
 };
 use gpui_base::input::EditorLineNumberRenderer;
 
-use crate::ActiveTheme as _;
-
 /// Optional line-number presentation supplied by the application or UI layer.
 ///
 /// Unspecified properties inherit the editor's defaults. Keeping them optional
@@ -71,14 +69,14 @@ impl EditorLineNumberRenderer for GutterStyle {
         is_active: bool,
         body_style: &TextStyle,
         window: &Window,
-        cx: &App,
+        _cx: &App,
     ) -> ShapedLine {
         let color = if is_active {
             self.active_line_number_color
-                .unwrap_or(cx.theme().foreground)
+                .unwrap_or_else(crate::custom_style::text)
         } else {
             self.line_number_color
-                .unwrap_or(cx.theme().muted_foreground)
+                .unwrap_or_else(crate::custom_style::editor_muted_text)
         };
         // Base aligns shaped advances, so padding would distort the label width.
         let label: SharedString = number.to_string().into();

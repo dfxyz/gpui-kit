@@ -455,7 +455,7 @@ impl SettingsStory {
                 .resettable(resettable)
                 .icon(Icon::new(IconName::Info))
                 .group(
-                    SettingGroup::new().item(SettingItem::render(|_options, _, cx| {
+                    SettingGroup::new().item(SettingItem::render(|_options, _, _cx| {
                         v_flex()
                             .gap_3()
                             .w_full()
@@ -469,7 +469,7 @@ impl SettingsStory {
                                     desktop application by using GPUI.",
                                 )
                                 .text_sm()
-                                .text_color(cx.theme().muted_foreground),
+                                .text_color(crate::custom_style::muted_text()),
                             )
                             .into_any()
                     })),

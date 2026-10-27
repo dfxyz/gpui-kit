@@ -1,4 +1,4 @@
-use crate::{ActiveTheme, Disableable, StyledExt, h_flex};
+use crate::{Disableable, StyledExt, h_flex};
 use gpui::{
     AnyElement, App, Background, ClickEvent, ElementId, InteractiveElement, IntoElement,
     MouseButton, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
@@ -149,8 +149,7 @@ impl RenderOnce for MenuItemElement {
             .gap_x_1()
             .py_1()
             .px_2()
-            .text_base()
-            .text_color(cx.theme().foreground)
+            .text_color(crate::custom_style::text())
             .relative()
             .items_center()
             .justify_between()
@@ -160,30 +159,37 @@ impl RenderOnce for MenuItemElement {
             })
             .when(!self.disabled, |this| {
                 let (highlight_bg, highlight_fg): (Background, _) = if self.danger {
-                    (cx.theme().danger.opacity(0.12).into(), cx.theme().danger)
+                    (
+                        crate::custom_style::red_text()
+                            .opacity(crate::custom_style::text_to_bg_alpha())
+                            .into(),
+                        crate::custom_style::red_text(),
+                    )
                 } else {
                     (
-                        cx.theme().tokens.accent.into(),
-                        cx.theme().accent_foreground,
+                        crate::custom_style::common_hover_bg().into(),
+                        crate::custom_style::text(),
                     )
                 };
                 // Not `group_hover` on the item's own group: GPUI styles an
                 // element before registering its group, and that fallback keeps
                 // the pointer's item lit after a key moves the highlight away.
-                this.when(self.danger, |this| this.text_color(cx.theme().danger))
-                    .hover(|this| this.bg(highlight_bg).text_color(highlight_fg))
-                    .when(self.selected, |this| {
-                        this.bg(highlight_bg).text_color(highlight_fg)
+                this.when(self.danger, |this| {
+                    this.text_color(crate::custom_style::red_text())
+                })
+                .hover(|this| this.bg(highlight_bg).text_color(highlight_fg))
+                .when(self.selected, |this| {
+                    this.bg(highlight_bg).text_color(highlight_fg)
+                })
+                .when_some(self.on_click, |this, on_click| {
+                    this.on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                        cx.stop_propagation();
                     })
-                    .when_some(self.on_click, |this, on_click| {
-                        this.on_mouse_down(MouseButton::Left, move |_, _, cx| {
-                            cx.stop_propagation();
-                        })
-                        .on_click(on_click)
-                    })
+                    .on_click(on_click)
+                })
             })
             .when(self.disabled, |this| {
-                this.text_color(cx.theme().muted_foreground)
+                this.text_color(crate::custom_style::muted_text())
             })
             .children(self.children)
             .a11y_disabled(self.disabled)

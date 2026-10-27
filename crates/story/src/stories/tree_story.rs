@@ -6,6 +6,7 @@ use gpui_kit::*;
 use gpui_kit::component::{
     ActiveTheme as _, IconName,
     button::Button,
+    custom_style,
     dock::PanelControl,
     h_flex,
     label::Label,
@@ -311,9 +312,9 @@ impl Render for TreeStory {
                                 .p_1()
                                 .border_1()
                                 .border_color(if focused {
-                                    cx.theme().ring
+                                    custom_style::ring()
                                 } else {
-                                    cx.theme().border
+                                    custom_style::border()
                                 })
                                 .rounded(cx.theme().radius)
                                 .h(px(540.)),
